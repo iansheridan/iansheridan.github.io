@@ -1,0 +1,71 @@
+{%- comment -%}
+Search / sharing tags for the <head>. Nothing here is visible on the page.
+Piece pages (layout: piece): title and description from the piece's own name,
+og:image = the piece's own picture. Other pages using this layout: the site title
+and the site picture. Undo: delete this file and restore the old <head> lines in
+_layouts/default.html.
+{%- endcomment -%}
+{%- assign is_piece = false -%}
+{%- if page.layout == 'piece' -%}{%- assign is_piece = true -%}{%- endif -%}
+{%- assign seo_url = site.url | append: page.url -%}
+{%- if is_piece -%}
+  {%- assign pname = page.title | strip -%}
+  {%- assign pkey = pname | downcase -%}
+  {%- assign ckey = page.category | downcase -%}
+  {%- assign same_name = 0 -%}
+  {%- assign same_name_cat = 0 -%}
+  {%- for p in site.gallery -%}
+    {%- assign t = p.title | strip | downcase -%}
+    {%- if t == pkey -%}
+      {%- assign same_name = same_name | plus: 1 -%}
+      {%- assign c = p.category | downcase -%}
+      {%- if c == ckey -%}{%- assign same_name_cat = same_name_cat | plus: 1 -%}{%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign label = pname -%}
+  {%- if same_name > 1 -%}{%- assign label = label | append: ' (' | append: page.category | append: ')' -%}{%- endif -%}
+  {%- if same_name_cat > 1 -%}
+    {%- comment -%}Same name twice in one series: two versions of the picture (e.g. .jpg and .png). Use the file name to tell them apart.{%- endcomment -%}
+    {%- assign first_image = page.images | first -%}
+    {%- assign fname = first_image.url | split: '/' | last -%}
+    {%- assign label = label | append: ' [' | append: fname | append: ']' -%}
+  {%- endif -%}
+  {%- assign seo_title = label | append: ' – square fine art print by Ian Sheridan' -%}
+  {%- assign first_image = page.images | first -%}
+  {%- assign dims = site.data.image_sizes[first_image.url] -%}
+  {%- if site.data.shop.enabled and page.for_sale and dims.square -%}
+    {%- assign seo_desc = label | append: ': a square fine art print by Ian Sheridan, available as a print. See the artwork and print sizes.' -%}
+  {%- else -%}
+    {%- assign seo_desc = label | append: ': artwork by Ian Sheridan. See the artwork on iansheridan.art.' -%}
+  {%- endif -%}
+  {%- assign img_path = first_image.url | replace: ' ', '%20' | replace: "'", '%27' -%}
+  {%- assign seo_image = site.url | append: img_path -%}
+  {%- assign seo_type = 'article' -%}
+{%- else -%}
+  {%- if page.title and page.title != site.title -%}
+    {%- assign seo_title = page.title | append: ' – ' | append: site.title -%}
+  {%- else -%}
+    {%- assign seo_title = site.title -%}
+  {%- endif -%}
+  {%- assign seo_desc = site.description | strip_html | normalize_whitespace -%}
+  {%- assign seo_image = site.url | append: '/img/og.png' -%}
+  {%- assign seo_type = 'website' -%}
+{%- endif -%}
+<title>{{ seo_title | escape }}</title>
+<meta name="description" content="{{ seo_desc | escape }}">
+<link rel="canonical" href="{{ seo_url }}">
+<meta property="og:title" content="{{ seo_title | escape }}" />
+<meta property="og:description" content="{{ seo_desc | escape }}" />
+<meta property="og:type" content="{{ seo_type }}" />
+<meta property="og:url" content="{{ seo_url }}" />
+<meta property="og:site_name" content="{{ site.title | escape }}" />
+<meta property="og:image" content="{{ seo_image | escape }}" />
+{%- if is_piece and dims %}
+<meta property="og:image:width" content="{{ dims.width }}" />
+<meta property="og:image:height" content="{{ dims.height }}" />
+{%- endif %}
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ seo_title | escape }}">
+<meta name="twitter:description" content="{{ seo_desc | escape }}">
+<meta name="twitter:image" content="{{ seo_image | escape }}">
